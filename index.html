@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TintCheck | Contrast checker</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f4ed;color:#172926;font:17px system-ui;margin:6vh auto;padding:0 5%;max-width:880px}
+header,section,article,label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #bbb;padding-bottom:18px}h1{letter-spacing:-.05em;font-size:clamp(34px,6vw,58px)}
+label{flex:1;background:white;padding:16px;border-radius:14px}input{cursor:pointer;width:52px;height:44px;border:none;background:none}
+button{padding:14px;border-radius:12px;border:1px solid;cursor:pointer;background:transparent;color:inherit}
+article{margin:22px 0;padding:7%;border-radius:22px}strong{font-size:clamp(40px,9vw,80px);letter-spacing:-.06em}
+#results div{flex:1;background:white;padding:16px;border-radius:12px;min-width:135px}b{display:block;margin-top:6px}
+small{font-size:14px}
+</style>
+<header><b>◐ TintCheck</b><small>WCAG 2.2 · Text contrast</small></header>
+<h1>Check your colours</h1>
+<section>
+<label>Text<input id="ink" type="color" value="#153832"><span></span></label>
+<button id="swap">Swap</button>
+<label>Background<input id="paper" type="color" value="#cefa88"><span></span></label>
+</section>
+<article id="sample"><div><strong>Aa</strong><p>Design for everyone.</p></div><strong id="ratio"></strong></article>
+<section id="results" aria-live="polite"></section>
+<p><small>Solid colours only. Large text starts at 18 pt regular or 14 pt bold. Results use the full ratio before rounding.</small></p>
+<script src="contrast.js"></script>
+<script>
+const [ink,paper] = document.querySelectorAll('input');
+const sample = document.querySelector('#sample');
+function render(){
+  for(const input of [ink,paper]) input.nextElementSibling.textContent=input.value.toUpperCase();
+  sample.style.color=ink.value;
+  sample.style.backgroundColor=paper.value;
+  const score=contrast(ink.value,paper.value);
+  document.querySelector('#ratio').textContent=score.toFixed(2)+':1';
+  document.querySelector('#results').innerHTML=[
+    ['AA normal',4.5],['AA large',3],['AAA normal',7],['AAA large',4.5]
+  ].map(([name,min])=>'<div>'+name+'<b>'+(score>=min?'Pass':'Fail')+' · '+min+':1</b></div>').join('');
+}
+document.querySelector('#swap').onclick=()=>{
+  [ink.value,paper.value]=[paper.value,ink.value];
+  render();
+};
+document.addEventListener('input',render);
+render();
+</script>
+</html>
